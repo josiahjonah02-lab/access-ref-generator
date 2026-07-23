@@ -3,6 +3,7 @@ const XLSX = require('xlsx');
 const app = express();
 app.use(express.static('.'));
 
+app.get('/ping', (req, res) => res.send('ok'));
 app.get('/generate', (req, res) => {
   const p = req.query;
   const sites = (p.sites||'').split('|').map(s=>s.trim()).filter(Boolean);
