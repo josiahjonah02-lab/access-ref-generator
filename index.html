@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Ref Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0B0E11;
+    --panel:#12161B;
+    --panel-2:#171C22;
+    --border:#262C33;
+    --amber:#FFB020;
+    --amber-dim:#7A5A1F;
+    --green:#3DDC84;
+    --text:#E8EAED;
+    --muted:#8B939B;
+    --mono:'IBM Plex Mono',monospace;
+    --sans:'IBM Plex Sans',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+    padding:0 0 60px;
+  }
+  .scanline{
+    height:3px;
+    background:linear-gradient(90deg,transparent,var(--amber),transparent);
+    opacity:.6;
+  }
+  header{
+    padding:28px 20px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--amber);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 8px var(--amber);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  h1{
+    font-family:var(--mono);
+    font-size:22px;
+    font-weight:600;
+    margin:0 0 6px;
+    letter-spacing:-.01em;
+  }
+  header p{
+    margin:0;
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.5;
+    max-width:520px;
+  }
+  main{
+    max-width:560px;
+    margin:0 auto;
+    padding:22px 18px 0;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 16px;
+    margin-bottom:16px;
+  }
+  .panel-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  textarea{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:15px;
+    padding:12px;
+    min-height:110px;
+    resize:vertical;
+    line-height:1.6;
+  }
+  textarea::placeholder{color:#4A5159;}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:10px;
+    min-height:26px;
+  }
+  .chip{
+    font-family:var(--mono);
+    font-size:12px;
+    background:#1C2229;
+    border:1px solid var(--border);
+    border-left:2px solid var(--amber);
+    border-radius:5px;
+    padding:4px 8px;
+    color:var(--text);
+    letter-spacing:.02em;
+  }
+  .chip-count{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--muted);
+  }
+  .seg{
+    display:flex;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:3px;
+    gap:3px;
+  }
+  .seg button{
+    flex:1;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-family:var(--sans);
+    font-size:13px;
+    font-weight:500;
+    padding:9px 6px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .seg button.active{
+    background:var(--amber);
+    color:#1A1304;
+  }
+  input[type="text"],input[type="datetime-local"],input[type="tel"],input[type="email"]{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:14.5px;
+    padding:10px 11px;
+  }
+  .row{display:flex;gap:10px;align-items:center;}
+  .row input{flex:1;}
+  .now-btn{
+    font-family:var(--mono);
+    font-size:11.5px;
+    background:transparent;
+    border:1px solid var(--amber-dim);
+    color:var(--amber);
+    border-radius:6px;
+    padding:9px 10px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .field{margin-bottom:12px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  details summary{
+    cursor:pointer;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:4px 0;
+    list-style:none;
+  }
+  details summary::-webkit-details-marker{display:none;}
+  details summary::before{content:'▸ ';color:var(--amber);}
+  details[open] summary::before{content:'▾ ';}
+  details .grid{margin-top:14px;}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .generate{
+    width:100%;
+    background:var(--amber);
+    color:#1A1304;
+    border:none;
+    border-radius:9px;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.04em;
+    padding:15px;
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+  .generate:active{transform:scale(.99);}
+  .generate:disabled{
+    background:#3A3F46;
+    color:#7A828B;
+    cursor:not-allowed;
+  }
+  .status{
+    text-align:center;
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--green);
+    margin-top:10px;
+    min-height:16px;
+  }
+  .footnote{
+    text-align:center;
+    color:#5C636B;
+    font-size:11.5px;
+    margin-top:18px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+<header>
+  <div class="eyebrow"><span class="dot"></span>NOC ACCESS REF · SHEET BUILDER</div>
+  <h1>Access Ref Generator</h1>
+  <p>Drop in today's site IDs and get a correctly timestamped Access Ref workbook, ready to attach to the NOC email — no retyping the same details every morning.</p>
+</header>
+
+<main>
+
+  <div class="panel">
+    <div class="panel-label">SITE IDs <span class="chip-count" id="siteCount">0 sites</span></div>
+    <textarea id="siteInput" placeholder="kd6359&#10;T1616&#10;T1629&#10;T5766" spellcheck="false"></textarea>
+    <div style="color:#5C636B;font-size:11.5px;margin-top:6px;">One per line, or separated by commas/spaces.</div>
+    <div class="chips" id="chipList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">ACTIVITIES DESCRIPTION</div>
+    <div class="seg" id="descSeg">
+      <button data-val="sector outage" class="active">Sector outage</button>
+      <button data-val="urgent site down">Urgent site down</button>
+      <button data-val="__custom">Custom</button>
+    </div>
+    <div class="field" id="customDescWrap" style="display:none;margin-top:10px;">
+      <input type="text" id="customDesc" placeholder="Enter custom description">
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">ACTIVITY START</div>
+    <div class="row">
+      <input type="datetime-local" id="startTime">
+      <button class="now-btn" id="nowBtn">NOW</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">ACTIVITY END</div>
+    <div class="row">
+      <input type="datetime-local" id="endTime">
+      <button class="now-btn" id="todayBtn">TODAY</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <details>
+      <summary>Other details (visitor info, classification, etc.)</summary>
+      <div class="grid">
+        <div class="field">
+          <label>Visitor Name</label>
+          <input type="text" id="visitorName" value="Imonhiosen Ejesei Christopher">
+        </div>
+        <div class="twocol">
+          <div class="field">
+            <label>Contact Number</label>
+            <input type="tel" id="visitorContact" value="08032191512">
+          </div>
+          <div class="field">
+            <label>Activity Classification</label>
+            <input type="text" id="activityClass" value="alarm clearing">
+          </div>
+        </div>
+        <div class="field">
+          <label>Visitor Email</label>
+          <input type="email" id="visitorEmail" value="christopher.ei@allstreamenergy.com">
+        </div>
+        <div class="twocol">
+          <div class="field">
+            <label>Service Affecting</label>
+            <input type="text" id="serviceAffecting" value="no">
+          </div>
+          <div class="field">
+            <label>Affected Technologies</label>
+            <input type="text" id="affectedTech" value="NILL">
+          </div>
+        </div>
+        <div class="twocol">
+          <div class="field">
+            <label>Down Time Start</label>
+            <input type="text" id="downStart" value="NA">
+          </div>
+          <div class="field">
+            <label>Down Time End</label>
+            <input type="text" id="downEnd" value="NA">
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <button class="generate" id="genBtn">Generate workbook</button>
+  <div class="status" id="status"></div>
+
+  <div class="footnote">Builds an .xlsx matching your current Access Ref template — same columns, same order.</div>
+
+</main>
+
+<script>
+function pad(n){return n.toString().padStart(2,'0');}
+function toLocalInputValue(d){
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function formatDT(inputVal){
+  if(!inputVal) return '';
+  const d = new Date(inputVal);
+  return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':00';
+}
+
+const startInput = document.getElementById('startTime');
+const endInput = document.getElementById('endTime');
+
+function setNow(){
+  startInput.value = toLocalInputValue(new Date());
+}
+function setTodayKeepTime(){
+  const cur = endInput.value ? new Date(endInput.value) : new Date();
+  const now = new Date();
+  cur.setFullYear(now.getFullYear(), now.getMonth(), now.getDate());
+  endInput.value = toLocalInputValue(cur);
+}
+
+(function init(){
+  setNow();
+  const end = new Date();
+  end.setHours(18,0,0,0);
+  endInput.value = toLocalInputValue(end);
+})();
+
+document.getElementById('nowBtn').addEventListener('click', setNow);
+document.getElementById('todayBtn').addEventListener('click', setTodayKeepTime);
+
+const descSeg = document.getElementById('descSeg');
+const customWrap = document.getElementById('customDescWrap');
+let selectedDesc = 'sector outage';
+descSeg.querySelectorAll('button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    descSeg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    if(btn.dataset.val === '__custom'){
+      customWrap.style.display = 'block';
+      selectedDesc = document.getElementById('customDesc').value;
+    } else {
+      customWrap.style.display = 'none';
+      selectedDesc = btn.dataset.val;
+    }
+  });
+});
+document.getElementById('customDesc').addEventListener('input', (e)=>{
+  selectedDesc = e.target.value;
+});
+
+const siteInput = document.getElementById('siteInput');
+const chipList = document.getElementById('chipList');
+const siteCount = document.getElementById('siteCount');
+const genBtn = document.getElementById('genBtn');
+
+function parseSites(){
+  return siteInput.value.split(/[\n,\s]+/).map(s=>s.trim()).filter(s=>s.length>0);
+}
+function renderChips(){
+  const sites = parseSites();
+  chipList.innerHTML = sites.map(s=>`<span class="chip">${s}</span>`).join('');
+  siteCount.textContent = sites.length + (sites.length===1?' site':' sites');
+  genBtn.disabled = sites.length===0;
+}
+siteInput.addEventListener('input', renderChips);
+renderChips();
+
+genBtn.addEventListener('click', async ()=>{
+  const sites = parseSites();
+  if(sites.length===0) return;
+
+  const desc = (descSeg.querySelector('.active').dataset.val === '__custom')
+    ? document.getElementById('customDesc').value
+    : descSeg.querySelector('.active').dataset.val;
+
+  const statusEl = document.getElementById('status');
+  statusEl.textContent = 'Building file…';
+
+  const params = new URLSearchParams({
+    sites:     sites.join('|'),
+    desc:      desc,
+    start:     formatDT(startInput.value),
+    end:       formatDT(endInput.value),
+    name:      document.getElementById('visitorName').value,
+    contact:   document.getElementById('visitorContact').value,
+    email:     document.getElementById('visitorEmail').value,
+    actclass:  document.getElementById('activityClass').value,
+    svcaffect: document.getElementById('serviceAffecting').value,
+    downstart: document.getElementById('downStart').value,
+    downend:   document.getElementById('downEnd').value,
+    afftech:   document.getElementById('affectedTech').value,
+  });
+
+  // Real HTTP file download from server — works natively in any WebView
+  // Android's download manager picks it up without any blob/data URI tricks
+  const url = '/.netlify/functions/generate?' + params.toString();
+  window.location.href = url;
+
+  statusEl.textContent = '✓ Downloading — check notification bar';
+  setTimeout(()=>{ statusEl.textContent=''; }, 5000);
+  statusEl.textContent = '✓ Saving to Downloads…';
+  setTimeout(() => { statusEl.textContent = ''; }, 4000);
+});
+</script>
+</body>
+</html>
