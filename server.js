@@ -43,7 +43,7 @@ app.get('/generate', async function(req, res) {
       { header: 'Down Time Start Date & Time',     key: 'downstart', width: 26 },
       { header: 'Down Time Start End Date & Time', key: 'downend',   width: 28 },
       { header: 'Affected Technologies',           key: 'afftech',   width: 22 },
-      { header: 'ACRTIVITY CLASSIFICATION',        key: 'actclass',  width: 24 },
+      { header: 'ACTIVITY CLASSIFICATION',        key: 'actclass',  width: 24 },
       { header: 'ACTIVITIES DESCRIPTION',          key: 'desc',      width: 24 }
     ];
 
