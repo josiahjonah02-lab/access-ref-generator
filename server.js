@@ -36,7 +36,7 @@ app.get('/generate', async (req, res) => {
       { header: 'Visitor Name',                     key: 'name',       width: 28  },
       { header: 'Visitor Contact Number',           key: 'contact',    width: 22  },
       { header: 'Visitor Email',                    key: 'email',      width: 36  },
-      { header: 'ACRTIVITY CLASSIFICATION',         key: 'actclass',   width: 24  },
+      { header: 'ACTIVITY CLASSIFICATION',         key: 'actclass',   width: 24  },
       { header: 'ACTIVITIES DESCRIPTION',           key: 'desc',       width: 24  },
       { header: 'Activity Start Date & Time',       key: 'start',      width: 24  },
       { header: 'Activity End Date & Time',         key: 'end',        width: 24  },
