@@ -6,6 +6,8 @@ app.use(express.static('.'));
 
 app.get('/ping', function(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Expose-Headers', 'X-Features');
+  res.setHeader('X-Features', 'sar');
   res.send('ok');
 });
 
@@ -43,7 +45,7 @@ app.get('/generate', async function(req, res) {
       { header: 'Down Time Start Date & Time',     key: 'downstart', width: 26 },
       { header: 'Down Time Start End Date & Time', key: 'downend',   width: 28 },
       { header: 'Affected Technologies',           key: 'afftech',   width: 22 },
-      { header: 'ACTIVITY CLASSIFICATION',        key: 'actclass',  width: 24 },
+      { header: 'ACRTIVITY CLASSIFICATION',        key: 'actclass',  width: 24 },
       { header: 'ACTIVITIES DESCRIPTION',          key: 'desc',      width: 24 }
     ];
 
@@ -110,6 +112,103 @@ app.get('/generate', async function(req, res) {
   }
 });
 
+// ATC site access request (SAR): the sheet NOC expects for sites with an ATC lock
+app.get('/generate-sar', async function(req, res) {
+  try {
+    var p = req.query;
+    var rawSites = (p.sites || '').split('|');
+    var rawAtc   = (p.atc   || '').split('|');
+    var rows = [];
+    rawSites.forEach(function(s, i) {
+      var site = s.trim();
+      if (site) rows.push({ site: site, atc: (rawAtc[i] || '').trim() });
+    });
+    if (!rows.length) return res.status(400).send('No sites provided');
+
+    var startDate = p.start   || '';
+    var endDate   = p.end     || '';
+    var vendor    = p.vendor  || 'MTN';
+    var purpose   = p.purpose || 'Fault resolution';
+    var keyId     = p.key     || 'AMK0231';
+    var user      = p.user    || '';
+    var access    = p.access  || 'Front Gate';
+
+    var workbook = new ExcelJS.Workbook();
+    var ws = workbook.addWorksheet('Sheet1');
+
+    ws.columns = [
+      { header: 'MTN Site ID',      key: 'site',    width: 14 },
+      { header: 'ATC SITE ID',      key: 'atc',     width: 14 },
+      { header: 'DATE OF ACTIVITY', key: 'start',   width: 17 },
+      { header: 'END DATE',         key: 'end',     width: 15 },
+      { header: 'VENDOR',           key: 'vendor',  width: 12 },
+      { header: 'PURPOSE OF VISIT', key: 'purpose', width: 20 },
+      { header: 'Acsys Key ID',     key: 'key',     width: 15 },
+      { header: 'USER',             key: 'user',    width: 24 },
+      { header: 'ACCESS REQUIRED',  key: 'access',  width: 18 }
+    ];
+
+    var black = { argb: 'FF000000' };
+    var border = {
+      top:    { style: 'thin', color: black },
+      bottom: { style: 'thin', color: black },
+      left:   { style: 'thin', color: black },
+      right:  { style: 'thin', color: black }
+    };
+
+    var headerRow = ws.getRow(1);
+    headerRow.eachCell(function(cell, colNumber) {
+      var isKey = (colNumber === 7);
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isKey ? 'FF92D050' : 'FF4EA72E' } };
+      cell.font = { color: black, size: 11 };
+      cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+      cell.border = border;
+    });
+    headerRow.height = 42;
+
+    rows.forEach(function(r) {
+      // ATC site IDs are numbers like 628588; keep anything else (or leading zeros) as text
+      var atcValue = /^[1-9][0-9]{0,14}$/.test(r.atc) ? Number(r.atc) : r.atc;
+      var row = ws.addRow({
+        site: r.site,
+        atc: atcValue,
+        start: startDate,
+        end: endDate,
+        vendor: vendor,
+        purpose: purpose,
+        key: keyId,
+        user: user,
+        access: access
+      });
+      row.eachCell(function(cell, colNumber) {
+        var horizontal = 'left';
+        if (colNumber === 2 || colNumber === 3 || colNumber === 4) horizontal = 'right';
+        if (colNumber === 7) horizontal = 'center';
+        cell.alignment = { vertical: 'middle', horizontal: horizontal, wrapText: true };
+        cell.font = { color: black, size: 11 };
+        cell.border = border;
+      });
+      row.height = 36;
+    });
+
+    ws.views = [{ state: 'frozen', ySplit: 1 }];
+
+    var fname = rows.length === 1
+      ? 'SAR_' + rows[0].site + '.xlsx'
+      : 'SAR_' + rows[0].site + '_+' + (rows.length - 1) + 'more.xlsx';
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + fname + '"');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+
+    await workbook.xlsx.write(res);
+    res.end();
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Error: ' + err.message);
+  }
+});
+
 var PORT = process.env.PORT || 3000;
 app.listen(PORT, function() { console.log('Server running on ' + PORT); });
-      
