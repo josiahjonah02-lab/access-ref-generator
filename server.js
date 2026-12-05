@@ -1,5 +1,6 @@
 const express = require('express');
 const ExcelJS = require('exceljs');
+const { requireLicense } = require('./license');
 
 const app = express();
 app.use(express.static('.'));
@@ -7,11 +8,11 @@ app.use(express.static('.'));
 app.get('/ping', function(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Expose-Headers', 'X-Features');
-  res.setHeader('X-Features', 'sar');
+  res.setHeader('X-Features', 'sar,license');
   res.send('ok');
 });
 
-app.get('/generate', async function(req, res) {
+app.get('/generate', requireLicense, async function(req, res) {
   try {
     const p = req.query;
     const sites = (p.sites || '').split('|').map(function(s) { return s.trim(); }).filter(Boolean);
@@ -113,7 +114,7 @@ app.get('/generate', async function(req, res) {
 });
 
 // ATC site access request (SAR): the sheet NOC expects for sites with an ATC lock
-app.get('/generate-sar', async function(req, res) {
+app.get('/generate-sar', requireLicense, async function(req, res) {
   try {
     var p = req.query;
     var rawSites = (p.sites || '').split('|');
